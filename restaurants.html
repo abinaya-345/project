@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurants — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>Restaurants</h1>
+      <p>Discover the best food spots near you</p>
+      <div class="breadcrumb"><a href="index.html">Home</a> / Restaurants</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filters-bar">
+        <input type="text" id="restSearch" placeholder="Search restaurants or cuisines..." />
+        <select id="sortRest">
+          <option value="rating">Sort: Rating</option>
+          <option value="deliveryTime">Sort: Delivery Time</option>
+          <option value="priceForTwo">Sort: Price for two</option>
+        </select>
+      </div>
+      <div class="cat-grid cat-filter" id="catFilter"></div>
+      <div class="grid-4" id="restGrid"></div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, RESTAURANTS, CATEGORIES } from './js/app.js';
+    initPage('restaurants');
+
+    let activeCat = 'all';
+    let query = '';
+    let sortBy = 'rating';
+
+    const catFilter = document.getElementById('catFilter');
+    catFilter.innerHTML = `<button class="chip active" data-cat="all">All</button>` +
+      CATEGORIES.map((c) => `<button class="chip" data-cat="${c.id}">${c.icon} ${c.label}</button>`).join('');
+    catFilter.addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      activeCat = b.dataset.cat;
+      catFilter.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === b));
+      render();
+    });
+
+    document.getElementById('restSearch').addEventListener('input', (e) => { query = e.target.value.toLowerCase(); render(); });
+    document.getElementById('sortRest').addEventListener('change', (e) => { sortBy = e.target.value; render(); });
+
+    function render() {
+      let list = RESTAURANTS.slice();
+      if (activeCat !== 'all') list = list.filter((r) => r.category === activeCat);
+      if (query) list = list.filter((r) => r.name.toLowerCase().includes(query) || r.cuisine.toLowerCase().includes(query));
+      list.sort((a, b) => {
+        if (sortBy === 'rating') return b.rating - a.rating;
+        if (sortBy === 'priceForTwo') return a.priceForTwo - b.priceForTwo;
+        return parseInt(a.deliveryTime) - parseInt(b.deliveryTime);
+      });
+
+      const grid = document.getElementById('restGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🍽️</div><h3>No restaurants found</h3><p>Try a different search or filter.</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map((r) => `
+        <a href="menu.html?rest=${encodeURIComponent(r.name)}" class="rest-card">
+          <div class="card-img"><img src="${r.image}" alt="${r.name}" loading="lazy" /><span class="card-badge">${r.cuisine}</span></div>
+          <div class="card-body">
+            <div class="card-title">${r.name}</div>
+            <div class="card-meta"><span class="rating-pill">★ ${r.rating}</span><span>⏱️ ${r.deliveryTime}</span></div>
+            <div class="card-meta"><span>₹${r.priceForTwo} for two</span></div>
+          </div>
+        </a>`).join('');
+      window.dispatchEvent(new CustomEvent('content:rendered'));
+    }
+    render();
+  </script>
+</body>
+</html>

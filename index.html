@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshBite — Fresh Food, Delivered Fast</title>
+  <meta name="description" content="FreshBite — order food from your favourite restaurants. Fast delivery, great offers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div data-reveal>
+        <span class="hero-tag">🚀 #1 Food delivery in your city</span>
+        <h1>Order fresh food <span>in minutes</span>, not hours</h1>
+        <p>Discover the best restaurants near you. Browse menus, add to cart, and get your favourite meals delivered hot to your door.</p>
+        <div class="hero-cta">
+          <a href="menu.html" class="btn btn-primary">Order Now</a>
+          <a href="restaurants.html" class="btn btn-outline">Explore Restaurants</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-num">500+</div><div class="stat-label">Restaurants</div></div>
+          <div><div class="stat-num">20k+</div><div class="stat-label">Dishes</div></div>
+          <div><div class="stat-num">30 min</div><div class="stat-label">Avg delivery</div></div>
+        </div>
+      </div>
+      <div class="hero-img" data-reveal="right">
+        <img src="https://images.pexels.com/photos/1640774/pexels-photo-1640774.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Delicious food spread" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <section class="section" style="padding-top:30px;">
+    <div class="container">
+      <form class="search-wrap" id="heroSearch">
+        <input type="text" placeholder="Search for dishes, restaurants, cuisines..." id="heroSearchInput" />
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>Explore by <span class="head-accent">Category</span></h2>
+        <p>Pick a cuisine and dig in</p>
+      </div>
+      <div class="cat-grid" id="catGrid" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- Featured restaurants -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>Featured <span class="head-accent">Restaurants</span></h2>
+        <p>Hand-picked favourites loved by our customers</p>
+      </div>
+      <div class="grid-4" id="featuredRestaurants" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- Popular dishes -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>Popular <span class="head-accent">Dishes</span></h2>
+        <p>Most ordered this week</p>
+      </div>
+      <div class="grid-4" id="popularDishes" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- Offers -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>Today's <span class="head-accent">Offers</span></h2>
+        <p>Save big on every order</p>
+      </div>
+      <div class="offers-grid" id="offersGrid" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>What our <span class="head-accent">customers say</span></h2>
+        <p>Loved by thousands of foodies</p>
+      </div>
+      <div class="test-grid" id="testimonials" data-reveal></div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, RESTAURANTS, CATEGORIES, PRODUCTS, OFFERS, TESTIMONIALS, stars, addToCart, toast } from './js/app.js';
+    import { wishButton, bindWishButtons } from './js/wishlist.js';
+
+    initPage('home');
+
+    // Categories
+    document.getElementById('catGrid').innerHTML = CATEGORIES.map((c) => `
+      <a href="menu.html?cat=${c.id}" class="cat-card">
+        <div class="cat-icon">${c.icon}</div>
+        <div class="cat-label">${c.label}</div>
+      </a>`).join('');
+
+    // Featured restaurants
+    document.getElementById('featuredRestaurants').innerHTML = RESTAURANTS.filter((r) => r.featured).map((r) => `
+      <a href="restaurants.html" class="rest-card">
+        <div class="card-img"><img src="${r.image}" alt="${r.name}" loading="lazy" /><span class="card-badge">Featured</span></div>
+        <div class="card-body">
+          <div class="card-title">${r.name}</div>
+          <div class="card-meta"><span class="rating-pill">★ ${r.rating}</span><span>${r.deliveryTime}</span></div>
+          <div class="card-meta"><span>${r.cuisine}</span><span>₹${r.priceForTwo} for two</span></div>
+        </div>
+      </a>`).join('');
+
+    // Popular dishes
+    const popular = PRODUCTS.slice().sort((a, b) => b.rating - a.rating).slice(0, 8);
+    document.getElementById('popularDishes').innerHTML = popular.map((p) => `
+      <div class="dish-card" data-id="${p.id}">
+        <div class="card-img">
+          <img src="${p.image}" alt="${p.name}" loading="lazy" />
+          ${wishButton(p)}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${p.name}</div>
+          <div class="card-meta">
+            <span class="veg-dot ${p.veg ? '' : 'nonveg'}"></span>
+            <span>${p.restaurant}</span>
+            <span class="rating-pill">★ ${p.rating}</span>
+          </div>
+          <div class="card-foot">
+            <span class="card-price">₹${p.price}</span>
+            <a href="product.html?id=${p.id}" class="btn btn-outline btn-sm">View</a>
+            <button class="btn btn-primary btn-sm add-btn" data-id="${p.id}">Add</button>
+          </div>
+        </div>
+      </div>`).join('');
+
+    // Offers
+    document.getElementById('offersGrid').innerHTML = OFFERS.map((o) => `
+      <div class="offer-card" style="background:${o.color}">
+        <h3>${o.title}</h3>
+        <p>${o.subtitle}</p>
+        <span class="offer-code">${o.code}</span>
+      </div>`).join('');
+
+    // Testimonials
+    document.getElementById('testimonials').innerHTML = TESTIMONIALS.map((t) => `
+      <div class="test-card">
+        <div class="test-stars">${'★'.repeat(t.rating)}${'☆'.repeat(5 - t.rating)}</div>
+        <p class="test-text">"${t.text}"</p>
+        <div class="test-user">
+          <img src="${t.avatar}" alt="${t.name}" loading="lazy" />
+          <strong>${t.name}</strong>
+        </div>
+      </div>`).join('');
+
+    // Bind add buttons
+    document.querySelectorAll('.add-btn').forEach((b) =>
+      b.addEventListener('click', () => { addToCart(b.dataset.id); toast('Added to cart'); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 300); })
+    );
+    bindWishButtons();
+
+    // Hero search → menu
+    document.getElementById('heroSearch').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('heroSearchInput').value.trim();
+      window.location.href = 'menu.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+    });
+  </script>
+</body>
+</html>

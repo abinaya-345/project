@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> / <a href="menu.html">Menu</a> / <span id="crumbName">Product</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="productDetail"></div>
+
+      <!-- Reviews -->
+      <div style="max-width:600px;margin-top:50px;" id="reviewsSection"></div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, PRODUCTS, addToCart, toast, Store } from './js/app.js';
+    import { wishButton, bindWishButtons } from './js/wishlist.js';
+    initPage('menu');
+
+    const id = new URLSearchParams(location.search).get('id');
+    const p = PRODUCTS.find((x) => x.id === id);
+
+    if (!p) {
+      document.getElementById('productDetail').innerHTML = `
+        <div class="empty-state"><div class="empty-icon">😕</div><h3>Product not found</h3><a href="menu.html" class="btn btn-primary">Back to Menu</a></div>`;
+    } else {
+      document.getElementById('crumbName').textContent = p.name;
+      document.title = p.name + ' — FreshBite';
+
+      let qty = 1;
+      const mount = document.getElementById('productDetail');
+
+      function render() {
+        mount.innerHTML = `
+          <div class="detail-grid">
+            <div class="detail-img" data-reveal>
+              <img src="${p.image}" alt="${p.name}" />
+            </div>
+            <div class="detail-info" data-reveal="right">
+              <h1>${p.name}</h1>
+              <div class="detail-meta">
+                <span class="rating-pill">★ ${p.rating}</span>
+                <span class="veg-dot ${p.veg ? '' : 'nonveg'}"></span>
+                <span>${p.veg ? 'Vegetarian' : 'Non-Vegetarian'}</span>
+                <span style="text-transform:capitalize;">${p.category}</span>
+              </div>
+              <div class="detail-price">₹${p.price}</div>
+              <p class="detail-desc">${p.description}</p>
+              <div class="detail-block">
+                <h4>Ingredients</h4>
+                <ul class="ingredient-list">${p.ingredients.map((i) => `<li>${i}</li>`).join('')}</ul>
+              </div>
+              <div class="detail-block">
+                <h4>Nutrition</h4>
+                <span class="nutrition-pill">🔥 ${p.calories} kcal</span>
+              </div>
+              <div class="detail-actions">
+                <div class="qty-selector">
+                  <button id="qtyDec">−</button><span id="qtyVal">${qty}</span><button id="qtyInc">+</button>
+                </div>
+                <button class="btn btn-primary" id="addCart">Add to Cart · ₹${p.price * qty}</button>
+                ${wishButton(p)}
+              </div>
+              <div class="delivery-timer" style="margin-top:18px;">⏱️ Delivery in 30 min · from ${p.restaurant}</div>
+            </div>
+          </div>`;
+
+        document.getElementById('qtyInc').addEventListener('click', () => { qty++; render(); });
+        document.getElementById('qtyDec').addEventListener('click', () => { qty = Math.max(1, qty - 1); render(); });
+        document.getElementById('addCart').addEventListener('click', () => {
+          addToCart(p.id, qty);
+          toast(`${qty} × ${p.name} added to cart`);
+        });
+        bindWishButtons(mount);
+        window.dispatchEvent(new CustomEvent('content:rendered'));
+      }
+      render();
+
+      // Reviews
+      const reviews = Store.get('fb_reviews_' + p.id, [
+        { name: 'Aditya', rating: 5, text: 'Absolutely delicious and fresh. Will order again!' },
+        { name: 'Kavya', rating: 4, text: 'Great taste, delivery was on time.' },
+      ]);
+      const revSec = document.getElementById('reviewsSection');
+      revSec.innerHTML = `
+        <h3 style="margin-bottom:14px;">Customer Reviews</h3>
+        <div id="reviewList">${reviews.map((r) => `
+          <div class="review-card">
+            <div class="review-head"><span>${r.name}</span><span style="color:var(--orange)">${'★'.repeat(r.rating)}</span></div>
+            <p>${r.text}</p>
+          </div>`).join('')}</div>
+        <form id="reviewForm" style="margin-top:20px;">
+          <div class="form-group"><input type="text" name="revName" placeholder="Your name" required /></div>
+          <div class="form-group"><select name="revRating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option></select></div>
+          <div class="form-group"><textarea name="revText" placeholder="Write your review..." rows="3" required></textarea></div>
+          <button class="btn btn-primary" type="submit">Post Review</button>
+        </form>`;
+
+      document.getElementById('reviewForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const rev = { name: f.revName.value.trim(), rating: parseInt(f.revRating.value), text: f.revText.value.trim() };
+        reviews.unshift(rev);
+        Store.set('fb_reviews_' + p.id, reviews);
+        toast('Review posted');
+        f.reset();
+        document.getElementById('reviewList').insertAdjacentHTML('afterbegin', `
+          <div class="review-card"><div class="review-head"><span>${rev.name}</span><span style="color:var(--orange)">${'★'.repeat(rev.rating)}</span></div><p>${rev.text}</p></div>`);
+      });
+    }
+  </script>
+</body>
+</html>

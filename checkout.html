@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>Checkout</h1>
+      <div class="breadcrumb"><a href="index.html">Home</a> / <a href="cart.html">Cart</a> / Checkout</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="checkoutContent"></div>
+    </div>
+  </section>
+          <h3 style="margin-bottom:20px;">Delivery Details</h3>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="fullName" placeholder="Enter your full name" />
+            <span class="form-error">Please enter at least 3 characters.</span>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="tel" name="mobile" placeholder="10-digit mobile number" maxlength="10" />
+            <span class="form-error">Enter a valid 10-digit Indian mobile number.</span>
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" rows="3" placeholder="House no, street, area"></textarea>
+            <span class="form-error">Please enter a complete address.</span>
+          </div>
+          <div class="form-group">
+            <label>Landmark</label>
+            <input type="text" name="landmark" placeholder="Nearby landmark" />
+            <span class="form-error">Please enter a landmark.</span>
+          </div>
+          <div class="form-group">
+            <label>Pincode</label>
+            <input type="text" name="pincode" placeholder="6-digit pincode" maxlength="6" />
+            <span class="form-error">Enter a valid 6-digit pincode.</span>
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select name="payment">
+              <option value="">Select payment method</option>
+              <option value="cod">Cash on Delivery</option>
+              <option value="upi">UPI</option>
+              <option value="card">Credit / Debit Card</option>
+              <option value="wallet">Wallet</option>
+            </select>
+            <span class="form-error">Please select a payment method.</span>
+          </div>
+          <div class="form-group">
+            <label>Delivery Time</label>
+            <select name="deliveryTime">
+              <option value="">Select delivery time</option>
+              <option value="asap">As soon as possible (30 min)</option>
+              <option value="1hr">Within 1 hour</option>
+              <option value="2hr">Within 2 hours</option>
+              <option value="evening">Evening slot (5-7 PM)</option>
+            </select>
+            <span class="form-error">Please select a delivery time.</span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+        </form>
+
+        <aside class="cart-summary" id="orderSummary"></aside>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage } from './js/app.js';
+    import { cartTotals } from './js/cart.js';
+    import { placeOrder, validateField } from './js/checkout.js';
+    import { getCart } from './js/app.js';
+    initPage('menu');
+
+    const cart = getCart();
+    const t = cartTotals();
+    const mount = document.getElementById('checkoutContent');
+
+    if (cart.length === 0) {
+      mount.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>Add some items before checking out.</p>
+          <a href="menu.html" class="btn btn-primary">Browse Menu</a>
+        </div>`;
+    } else {
+      mount.innerHTML = `
+        <div class="cart-grid">
+          <form id="checkoutForm" novalidate>
+            <h3 style="margin-bottom:20px;">Delivery Details</h3>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" name="fullName" placeholder="Enter your full name" />
+              <span class="form-error">Please enter at least 3 characters.</span>
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="tel" name="mobile" placeholder="10-digit mobile number" maxlength="10" />
+              <span class="form-error">Enter a valid 10-digit Indian mobile number.</span>
+            </div>
+            <div class="form-group">
+              <label>Address</label>
+              <textarea name="address" rows="3" placeholder="House no, street, area"></textarea>
+              <span class="form-error">Please enter a complete address.</span>
+            </div>
+            <div class="form-group">
+              <label>Landmark</label>
+              <input type="text" name="landmark" placeholder="Nearby landmark" />
+              <span class="form-error">Please enter a landmark.</span>
+            </div>
+            <div class="form-group">
+              <label>Pincode</label>
+              <input type="text" name="pincode" placeholder="6-digit pincode" maxlength="6" />
+              <span class="form-error">Enter a valid 6-digit pincode.</span>
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select name="payment">
+                <option value="">Select payment method</option>
+                <option value="cod">Cash on Delivery</option>
+                <option value="upi">UPI</option>
+                <option value="card">Credit / Debit Card</option>
+                <option value="wallet">Wallet</option>
+              </select>
+              <span class="form-error">Please select a payment method.</span>
+            </div>
+            <div class="form-group">
+              <label>Delivery Time</label>
+              <select name="deliveryTime">
+                <option value="">Select delivery time</option>
+                <option value="asap">As soon as possible (30 min)</option>
+                <option value="1hr">Within 1 hour</option>
+                <option value="2hr">Within 2 hours</option>
+                <option value="evening">Evening slot (5-7 PM)</option>
+              </select>
+              <span class="form-error">Please select a delivery time.</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+          </form>
+          <aside class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span>Subtotal</span><span>₹${t.subtotal}</span></div>
+            <div class="summary-row"><span>Delivery</span><span>${t.delivery === 0 ? 'FREE' : '₹' + t.delivery}</span></div>
+            ${t.discount > 0 ? `<div class="summary-row" style="color:var(--success)"><span>Discount</span><span>−₹${t.discount}</span></div>` : ''}
+            <div class="summary-row total"><span>Grand Total</span><span>₹${t.total}</span></div>
+            <div class="delivery-timer" style="margin-top:14px;">⏱️ Est. delivery in 30 min</div>
+          </aside>
+        </div>`;
+
+      const form = document.getElementById('checkoutForm');
+      // Live validation on blur
+      form.querySelectorAll('input, select, textarea').forEach((input) => {
+        input.addEventListener('blur', () => { if (input.name) validateField(input); });
+        input.addEventListener('input', () => {
+          if (input.closest('.form-group').classList.contains('invalid')) validateField(input);
+        });
+      });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        placeOrder(form);
+      });
+    }
+  </script>
+</body>
+</html>

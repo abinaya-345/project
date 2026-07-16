@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>My Account</h1>
+      <div class="breadcrumb"><a href="index.html">Home</a> / Account</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="accountContent"></div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, getCurrentUser, logout, toast, getProduct } from './js/app.js';
+    import { getUserOrders, updateProfile } from './js/login.js';
+    import { getWishlist } from './js/app.js';
+    initPage('menu');
+
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.href = 'login.html';
+      throw new Error('Redirecting to login');
+    }
+
+    const orders = getUserOrders();
+    const wishIds = getWishlist();
+
+    const initials = user.name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+
+    document.getElementById('accountContent').innerHTML = `
+      <div class="profile-grid">
+        <aside class="profile-side">
+          <div class="profile-avatar">${initials}</div>
+          <h3>${user.name}</h3>
+          <p style="color:var(--text-muted);font-size:0.88rem;">${user.email}</p>
+          <button class="btn btn-outline btn-sm" id="editProfile" style="margin-top:14px;">Edit Profile</button>
+          <button class="btn btn-dark btn-block" id="logoutBtn" style="margin-top:10px;">Logout</button>
+        </aside>
+        <div class="profile-main">
+          <div class="profile-section">
+            <h3>Saved Address</h3>
+            <p id="addressText">${user.address || 'No address saved yet.'}</p>
+          </div>
+          <div class="profile-section">
+            <h3>Previous Orders (${orders.length})</h3>
+            ${orders.length === 0 ? '<p style="color:var(--text-muted);">No orders yet. <a href="menu.html" style="color:var(--orange);">Start ordering</a></p>' :
+              orders.map((o) => `
+              <div class="order-item">
+                <div>
+                  <strong>#${o.id}</strong> · ${new Date(o.date).toLocaleDateString()} · ${o.items.length} item(s)
+                  <div style="font-size:0.82rem;color:var(--text-muted);">${o.items.map((i) => i.name + ' ×' + i.qty).join(', ')}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:700;">₹${o.total}</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);">${o.customer.payment.toUpperCase()}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="profile-section">
+            <h3>Wishlist (${wishIds.length})</h3>
+            ${wishIds.length === 0 ? '<p style="color:var(--text-muted);">No wishlist items.</p>' :
+              `<div class="grid-4">${wishIds.map((id) => { const p = getProduct(id); return p ? `
+              <div class="dish-card">
+                <div class="card-img"><img src="${p.image}" alt="${p.name}" loading="lazy" /></div>
+                <div class="card-body">
+                  <div class="card-title">${p.name}</div>
+                  <div class="card-foot"><span class="card-price">₹${p.price}</span><a href="product.html?id=${p.id}" class="btn btn-outline btn-sm">View</a></div>
+                </div>
+              </div>` : ''; }).join('')}</div>`}
+          </div>
+        </div>
+      </div>`;
+
+    document.getElementById('logoutBtn').addEventListener('click', () => { logout(); toast('Logged out'); setTimeout(() => window.location.href = 'index.html', 600); });
+
+    document.getElementById('editProfile').addEventListener('click', () => {
+      const addr = prompt('Enter your delivery address:', user.address || '');
+      if (addr !== null) {
+        updateProfile({ address: addr.trim() });
+        toast('Profile updated');
+        document.getElementById('addressText').textContent = addr.trim() || 'No address saved yet.';
+      }
+    });
+  </script>
+</body>
+</html>

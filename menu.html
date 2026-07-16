@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>Our Menu</h1>
+      <p>20+ dishes from the best restaurants</p>
+      <div class="breadcrumb"><a href="index.html">Home</a> / Menu</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filters-bar">
+        <input type="text" id="menuSearch" placeholder="Search dishes..." />
+        <select id="sortMenu">
+          <option value="rating">Sort: Rating</option>
+          <option value="priceLow">Price: Low to High</option>
+          <option value="priceHigh">Price: High to Low</option>
+          <option value="name">Name (A-Z)</option>
+        </select>
+        <select id="vegFilter">
+          <option value="all">All</option>
+          <option value="veg">Veg only</option>
+          <option value="nonveg">Non-veg only</option>
+        </select>
+      </div>
+      <div class="cat-grid cat-filter" id="catFilter"></div>
+      <div class="grid-4" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, PRODUCTS, CATEGORIES, addToCart, toast } from './js/app.js';
+    import { wishButton, bindWishButtons } from './js/wishlist.js';
+    initPage('menu');
+
+    const params = new URLSearchParams(location.search);
+    let activeCat = params.get('cat') || 'all';
+    let query = params.get('q') || '';
+    let sortBy = 'rating';
+    let veg = 'all';
+    let restFilter = params.get('rest') || '';
+
+    document.getElementById('menuSearch').value = query;
+
+    const catFilter = document.getElementById('catFilter');
+    catFilter.innerHTML = `<button class="chip ${activeCat==='all'?'active':''}" data-cat="all">All</button>` +
+      CATEGORIES.map((c) => `<button class="chip ${activeCat===c.id?'active':''}" data-cat="${c.id}">${c.icon} ${c.label}</button>`).join('');
+    catFilter.addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      activeCat = b.dataset.cat;
+      catFilter.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === b));
+      render();
+    });
+
+    document.getElementById('menuSearch').addEventListener('input', (e) => { query = e.target.value.toLowerCase(); render(); });
+    document.getElementById('sortMenu').addEventListener('change', (e) => { sortBy = e.target.value; render(); });
+    document.getElementById('vegFilter').addEventListener('change', (e) => { veg = e.target.value; render(); });
+
+    function render() {
+      let list = PRODUCTS.slice();
+      if (activeCat !== 'all') list = list.filter((p) => p.category === activeCat);
+      if (query) list = list.filter((p) => p.name.toLowerCase().includes(query) || p.restaurant.toLowerCase().includes(query));
+      if (veg === 'veg') list = list.filter((p) => p.veg);
+      if (veg === 'nonveg') list = list.filter((p) => !p.veg);
+      if (restFilter) list = list.filter((p) => p.restaurant === restFilter);
+
+      list.sort((a, b) => {
+        if (sortBy === 'priceLow') return a.price - b.price;
+        if (sortBy === 'priceHigh') return b.price - a.price;
+        if (sortBy === 'name') return a.name.localeCompare(b.name);
+        return b.rating - a.rating;
+      });
+
+      const grid = document.getElementById('menuGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🍽️</div><h3>No dishes found</h3><p>Try adjusting filters.</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map((p) => `
+        <div class="dish-card" data-id="${p.id}">
+          <div class="card-img">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" />
+            ${wishButton(p)}
+            <span class="card-badge">${p.veg ? '🟢 Veg' : '🔴 Non-Veg'}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${p.name}</div>
+            <div class="card-meta">
+              <span class="veg-dot ${p.veg ? '' : 'nonveg'}"></span>
+              <span>${p.restaurant}</span>
+              <span class="rating-pill">★ ${p.rating}</span>
+            </div>
+            <div class="card-meta"><span style="text-transform:capitalize;">${p.category}</span></div>
+            <div class="card-foot">
+              <span class="card-price">₹${p.price}</span>
+              <a href="product.html?id=${p.id}" class="btn btn-outline btn-sm">View</a>
+              <button class="btn btn-primary btn-sm add-btn" data-id="${p.id}">Add +</button>
+            </div>
+          </div>
+        </div>`).join('');
+      bindWishButtons();
+      grid.querySelectorAll('.add-btn').forEach((b) =>
+        b.addEventListener('click', () => { addToCart(b.dataset.id); toast('Added to cart'); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 300); })
+      );
+      window.dispatchEvent(new CustomEvent('content:rendered'));
+    }
+    render();
+  </script>
+</body>
+</html>

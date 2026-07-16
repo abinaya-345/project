@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <section class="page-head">
+    <div class="container">
+      <h1>About FreshBite</h1>
+      <p>Bringing fresh food to your doorstep since 2024</p>
+      <div class="breadcrumb"><a href="index.html">Home</a> / About</div>
+    </div>
+  </section>
+
+  <!-- Company story -->
+  <section class="section">
+    <div class="container">
+      <div class="story-grid">
+        <div data-reveal>
+          <h2 style="font-size:1.9rem;margin-bottom:14px;">Our <span style="color:var(--orange);">Story</span></h2>
+          <p style="color:var(--text-muted);margin-bottom:14px;">FreshBite started in 2024 with a simple idea — great food should be easy to order and fast to deliver. What began as a small team of food lovers in Mumbai has grown into a platform connecting hundreds of restaurants with thousands of hungry customers.</p>
+          <p style="color:var(--text-muted);">Today, FreshBite delivers fresh, hot meals across the city in under 30 minutes, with a focus on quality, hygiene, and customer happiness.</p>
+        </div>
+        <div class="hero-img" data-reveal="right">
+          <img src="https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=800" alt="FreshBite team" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission & Vision -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="mv-grid">
+        <div class="mv-card" data-reveal>
+          <h3>🎯 Our Mission</h3>
+          <p>To make fresh, delicious food accessible to everyone, delivered with care and speed, while empowering local restaurants to grow their business online.</p>
+        </div>
+        <div class="mv-card" data-reveal>
+          <h3>🌟 Our Vision</h3>
+          <p>To become the most loved food delivery platform — known for quality, reliability, and a delightful customer experience in every city we serve.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>Meet the <span class="head-accent">Team</span></h2>
+        <p>The people behind FreshBite</p>
+      </div>
+      <div class="team-grid" id="teamGrid" data-reveal></div>
+    </div>
+  </section>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, TEAM } from './js/app.js';
+    initPage('about');
+    document.getElementById('teamGrid').innerHTML = TEAM.map((m) => `
+      <div class="team-card">
+        <img src="${m.image}" alt="${m.name}" loading="lazy" />
+        <div class="team-info">
+          <h4>${m.name}</h4>
+          <p>${m.role}</p>
+        </div>
+      </div>`).join('');
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — FreshBite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <!-- Login -->
+      <div id="loginBox">
+        <h2>Welcome Back</h2>
+        <p class="auth-sub">Login to order your favourite food</p>
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="you@example.com" />
+            <span class="form-error">Enter a valid email.</span>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Your password" />
+            <span class="form-error">Password is required.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Login</button>
+        </form>
+        <p class="auth-switch">Don't have an account? <a href="#" id="toRegister">Register</a></p>
+      </div>
+
+      <!-- Register -->
+      <div id="registerBox" style="display:none;">
+        <h2>Create Account</h2>
+        <p class="auth-sub">Join FreshBite in seconds</p>
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Your name" />
+            <span class="form-error">Enter at least 3 characters.</span>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="you@example.com" />
+            <span class="form-error">Enter a valid email.</span>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Min 6 characters" />
+            <span class="form-error">Password must be at least 6 characters.</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Register</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="#" id="toLogin">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { initPage, toast, getCurrentUser } from './js/app.js';
+    import { loginUser, registerUser } from './js/login.js';
+    initPage('menu');
+
+    if (getCurrentUser()) {
+      window.location.href = 'account.html';
+    }
+
+    const loginBox = document.getElementById('loginBox');
+    const regBox = document.getElementById('registerBox');
+    document.getElementById('toRegister').addEventListener('click', (e) => { e.preventDefault(); loginBox.style.display = 'none'; regBox.style.display = 'block'; });
+    document.getElementById('toLogin').addEventListener('click', (e) => { e.preventDefault(); regBox.style.display = 'none'; loginBox.style.display = 'block'; });
+
+    function validate(input, isRegister) {
+      const val = input.value.trim();
+      let ok = val.length > 0;
+      if (input.type === 'email') ok = /^[^@]+@[^@]+\.[^@]+$/.test(val);
+      if (input.name === 'password') ok = isRegister ? val.length >= 6 : val.length > 0;
+      if (input.name === 'name') ok = val.length >= 3;
+      input.closest('.form-group').classList.toggle('invalid', !ok);
+      return ok;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      let ok = true;
+      [f.email, f.password].forEach((i) => { if (!validate(i, false)) ok = false; });
+      if (!ok) return;
+      const r = loginUser({ email: f.email.value.trim(), password: f.password.value });
+      toast(r.msg);
+      if (r.ok) setTimeout(() => window.location.href = 'account.html', 800);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      let ok = true;
+      [f.name, f.email, f.password].forEach((i) => { if (!validate(i, true)) ok = false; });
+      if (!ok) return;
+      const r = registerUser({ name: f.name.value.trim(), email: f.email.value.trim(), password: f.password.value });
+      toast(r.msg);
+      if (r.ok) setTimeout(() => window.location.href = 'account.html', 800);
+    });
+  </script>
+</body>
+</html>
